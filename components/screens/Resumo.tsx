@@ -238,7 +238,7 @@ export function TelaResumo() {
           {' e '}
           <a className="font-semibold text-marca underline underline-offset-2" href={ds.links.dadosAbertos} target="_blank" rel="noopener noreferrer">dados abertos</a>.
         </p>
-        <p>O total de {porExtenso(r.total)} é o valor empenhado, ou seja, reservado para pagar. Cada gasto mostra quanto já foi entregue e transferido.</p>
+        <p>O total de {porExtenso(r.total)} é o valor empenhado, ou seja, reservado para pagar.{ds.qualidade.pagamentos ? ' Cada gasto mostra quanto já foi entregue e transferido.' : ''}</p>
       </footer>
 
       <Detalhes p={pilha} />
