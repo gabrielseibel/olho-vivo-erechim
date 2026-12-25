@@ -6,6 +6,11 @@
  "baixadoEm": "2026-12-25",
  "indicadores": [
   {
+   "codigo": "1.1",
+   "nome": "Percentual de aplicação das receitas de impostos e transferências vinculadas à educação em MDE (mínimo de 25% para estados, DF e municípios)",
+   "valor": 28.26
+  },
+  {
    "codigo": "1.4",
    "nome": "Percentual das receitas do  FUNDEB não aplicadas no exercício (máximo de 10%)",
    "valor": 2.02
@@ -229,11 +234,6 @@
    "codigo": "8.2",
    "nome": "Valor aplicado em MDE da receita de impostos",
    "valor": 111884063.54
-  },
-  {
-   "codigo": "1.1",
-   "nome": "Percentual de aplicação das receitas de impostos e transferências vinculadas à educação em MDE (mínimo de 25% para estados, DF e municípios)",
-   "valor": 28.26
   }
  ]
 }
