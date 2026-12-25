@@ -94,7 +94,8 @@ jobs:
       # postas em todos os anos e meses já montados.
       - name: Receitas, contas, emendas, votações e educação (Tesouro, CGU, Câmara, Senado, SIOPE)
         id: receitas
-        if: vars.SINCRONIZAR != 'false'
+        # leva até 45 min: roda toda semana, à mão, ou num push com "[sincronizar]"; um push comum só republica
+        if: vars.SINCRONIZAR != 'false' && (github.event_name != 'push' || contains(github.event.head_commit.message, '[sincronizar]'))
         continue-on-error: true
         timeout-minutes: 45
         run: |
@@ -103,7 +104,11 @@ jobs:
           python3 -u scripts/emendas_cgu.py || echo "emendas: Portal da Transparência não respondeu, ficam as já baixadas"
           timeout 1200 python3 -u scripts/camara_votacoes.py --anos $(( $(date +%Y) - 1 )) $(date +%Y) || echo "votações: Câmara não respondeu, ficam as já baixadas"
           timeout 300 python3 -u scripts/siope_fnde.py --anos 2024 2025 2026 || echo "SIOPE: FNDE não respondeu, ficam os já baixados"
-          npx tsx ingest/aplicar-receitas.ts
+
+      # Põe receitas, contas, emendas e eleitos (já guardados em ingest/cache/) nos arquivos do site montados acima
+      - name: Juntar receitas, contas, emendas e eleitos
+        if: steps.sync.outcome == 'success' || steps.receitas.outcome != 'skipped'
+        run: npx tsx ingest/aplicar-receitas.ts
 
       - name: Guardar o snapshot no repositório
         if: always() && (steps.sync.outcome != 'skipped' || steps.receitas.outcome == 'success')
