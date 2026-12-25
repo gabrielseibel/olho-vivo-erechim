@@ -1,0 +1,285 @@
+{
+ "ano": 2024,
+ "municipio": "Erechim",
+ "uf": "RS",
+ "codigoTse": "86371",
+ "fonte": "Tribunal Superior Eleitoral (TSE), Repositório de Dados Eleitorais: candidaturas, votação por município e bens declarados de 2024",
+ "baixadoEm": "2026-12-25",
+ "prefeitos": [
+  {
+   "nome": "Paulo Alfredo Polis",
+   "nomeUrna": "Polis",
+   "partido": "MDB",
+   "numero": "15",
+   "votos": 30114,
+   "eleito": true,
+   "situacao": "Eleito",
+   "bens": 1484558.92,
+   "pct": 50.74,
+   "vice": {
+    "nome": "Flavio Augusto Tirello",
+    "nomeUrna": "Flávio",
+    "partido": "PSDB",
+    "bens": 2996072.61
+   },
+   "coligacao": "JUNTOS POR ERECHIM"
+  },
+  {
+   "nome": "Ernani Mário Coelho Mello",
+   "nomeUrna": "Ernani Mello",
+   "partido": "PL",
+   "numero": "22",
+   "votos": 13859,
+   "eleito": false,
+   "situacao": "Não eleito",
+   "bens": 355207.63,
+   "pct": 23.35,
+   "vice": {
+    "nome": "Renan Augusto Soccol",
+    "nomeUrna": "Renan Soccol",
+    "partido": "PP",
+    "bens": 730743.25
+   },
+   "coligacao": "ERECHIM PODE MAIS"
+  },
+  {
+   "nome": "Anacleto Zanella",
+   "nomeUrna": "Anacleto Zanella",
+   "partido": "PT",
+   "numero": "13",
+   "votos": 8204,
+   "eleito": false,
+   "situacao": "Não eleito",
+   "bens": 900787.92,
+   "pct": 13.82,
+   "vice": {
+    "nome": "Andre Luiz Jucoski",
+    "nomeUrna": "Andre Jucoski",
+    "partido": "PDT",
+    "bens": 1177867.75
+   },
+   "coligacao": "Erechim Merece Mais"
+  },
+  {
+   "nome": "Anaximandro Zambonatto Pezzin",
+   "nomeUrna": "Anax Zambonatto Pezzin",
+   "partido": "REPUBLICANOS",
+   "numero": "10",
+   "votos": 7175,
+   "eleito": false,
+   "situacao": "Não eleito",
+   "bens": 2205918.31,
+   "pct": 12.09,
+   "vice": {
+    "nome": "Vanessa Liane de Oliveira",
+    "nomeUrna": "Sd. Vanessa",
+    "partido": "REPUBLICANOS",
+    "bens": 163106.15
+   },
+   "coligacao": ""
+  }
+ ],
+ "vereadores": [
+  {
+   "nome": "Éclesan Ana Palhão",
+   "nomeUrna": "Enfermeira Éclesan",
+   "partido": "MDB",
+   "numero": "15123",
+   "votos": 3856,
+   "eleito": true,
+   "situacao": "Eleito pelo quociente partidário",
+   "bens": 470810.82
+  },
+  {
+   "nome": "Rony de Assis Gabriel",
+   "nomeUrna": "Rony Gabriel",
+   "partido": "PL",
+   "numero": "22222",
+   "votos": 2046,
+   "eleito": true,
+   "situacao": "Eleito pelo quociente partidário",
+   "bens": 43604.0
+  },
+  {
+   "nome": "Claudemir de Araujo",
+   "nomeUrna": "Araújo",
+   "partido": "PP",
+   "numero": "11777",
+   "votos": 1950,
+   "eleito": true,
+   "situacao": "Eleito pelo quociente partidário",
+   "bens": 4609864.36
+  },
+  {
+   "nome": "Mário Rogério Rossi",
+   "nomeUrna": "Mário Rossi",
+   "partido": "MDB",
+   "numero": "15999",
+   "votos": 1856,
+   "eleito": true,
+   "situacao": "Eleito pelo quociente partidário",
+   "bens": 133000.0
+  },
+  {
+   "nome": "Emerson Ricardo Schelski",
+   "nomeUrna": "Emerson Schelski",
+   "partido": "PSDB",
+   "numero": "45555",
+   "votos": 1714,
+   "eleito": true,
+   "situacao": "Eleito pelo quociente partidário",
+   "bens": 472450.81
+  },
+  {
+   "nome": "Vianei Robinson Mueller",
+   "nomeUrna": "Vianei Mueller",
+   "partido": "UNIÃO",
+   "numero": "44777",
+   "votos": 1457,
+   "eleito": true,
+   "situacao": "Eleito pelo quociente partidário",
+   "bens": 115438.17
+  },
+  {
+   "nome": "Clarice Teresinha Moraes",
+   "nomeUrna": "Clarice Moraes",
+   "partido": "MDB",
+   "numero": "15015",
+   "votos": 1441,
+   "eleito": true,
+   "situacao": "Eleito pelo quociente partidário",
+   "bens": 410000.01
+  },
+  {
+   "nome": "João Francisco Coimbra Parenti",
+   "nomeUrna": "Fifo Parenti",
+   "partido": "MDB",
+   "numero": "15888",
+   "votos": 1284,
+   "eleito": true,
+   "situacao": "Eleito pelo quociente partidário",
+   "bens": 439258.93
+  },
+  {
+   "nome": "Nadir Antonio Barbosa",
+   "nomeUrna": "Nadir Barbosa",
+   "partido": "MDB",
+   "numero": "15500",
+   "votos": 1158,
+   "eleito": true,
+   "situacao": "Eleito pela média",
+   "bens": 427777.57
+  },
+  {
+   "nome": "Carlos Antônio Zanini",
+   "nomeUrna": "Carlinhos Magrão",
+   "partido": "PSDB",
+   "numero": "45444",
+   "votos": 1151,
+   "eleito": true,
+   "situacao": "Eleito pelo quociente partidário",
+   "bens": 159582.22
+  },
+  {
+   "nome": "William Renan Medeiros Racoski",
+   "nomeUrna": "William Racoski",
+   "partido": "PSDB",
+   "numero": "45123",
+   "votos": 1139,
+   "eleito": true,
+   "situacao": "Eleito pela média",
+   "bens": 50700.0
+  },
+  {
+   "nome": "Verenice Teresinha Lipsch",
+   "nomeUrna": "Manynha Lipsch",
+   "partido": "MDB",
+   "numero": "15333",
+   "votos": 1126,
+   "eleito": true,
+   "situacao": "Eleito pela média",
+   "bens": 338978.97
+  },
+  {
+   "nome": "Sandra Regina Picoli Ostrovski",
+   "nomeUrna": "Sandra Picoli",
+   "partido": "PC do B",
+   "numero": "65123",
+   "votos": 976,
+   "eleito": true,
+   "situacao": "Eleito pelo quociente partidário",
+   "bens": 314000.0
+  },
+  {
+   "nome": "Gustavo Zin Farina",
+   "nomeUrna": "Gustavo Zin Farina",
+   "partido": "PP",
+   "numero": "11111",
+   "votos": 824,
+   "eleito": true,
+   "situacao": "Eleito pela média",
+   "bens": 17750.0
+  },
+  {
+   "nome": "Tiago Tomaz Pereira",
+   "nomeUrna": "Tiago The Police",
+   "partido": "PL",
+   "numero": "22190",
+   "votos": 787,
+   "eleito": true,
+   "situacao": "Eleito pela média",
+   "bens": 11000.0
+  },
+  {
+   "nome": "Clairton Isidoro Balen",
+   "nomeUrna": "Balen da Feira",
+   "partido": "PT",
+   "numero": "13580",
+   "votos": 763,
+   "eleito": true,
+   "situacao": "Eleito pela média",
+   "bens": 1279230.68
+  },
+  {
+   "nome": "Ricardo Argenta",
+   "nomeUrna": "Rica Argenta",
+   "partido": "UNIÃO",
+   "numero": "44444",
+   "votos": 734,
+   "eleito": true,
+   "situacao": "Eleito pela média",
+   "bens": 799577.3
+  }
+ ],
+ "vereadoresPorPartido": [
+  [
+   "MDB",
+   6
+  ],
+  [
+   "PSDB",
+   3
+  ],
+  [
+   "PL",
+   2
+  ],
+  [
+   "PP",
+   2
+  ],
+  [
+   "UNIÃO",
+   2
+  ],
+  [
+   "PC do B",
+   1
+  ],
+  [
+   "PT",
+   1
+  ]
+ ],
+ "candidatosVereador": 196
+}

@@ -1,0 +1,142 @@
+name: Publicar no GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '17 9 * * 2'   # terça, 06:17 em Brasília: receitas, contas, emendas e votações (fontes federais) e republica
+  workflow_dispatch:
+    inputs:
+      anos_anteriores:
+        description: 'Recoletar os anos anteriores agora? (sim/não)'
+        default: 'não'
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+
+      # Erechim: o sistema da prefeitura (porta 8181) e o portal de dados do TCE-RS recusam conexões de fora do
+      # Brasil, então a coleta direta só roda se a variável do repositório SINCRONIZAR for 'true' (por exemplo, num
+      # executor próprio no Brasil). Os gastos de 2026 vêm de arquivos baixados num computador comum
+      # (ingest/cache/sys523/), montados com: npm run ingest -- --ano 2026 --usar-cache
+      # Busca os dados oficiais todo dia, ao rodar manualmente, ou num push com "[sincronizar]" na mensagem.
+      # Para desligar: variável do repositório SINCRONIZAR = false. Se falhar, o site sai com o último snapshot bom.
+      # Folha de pagamento (Relação de Servidores/Remunerações do portal). Só recoleta quando sai folha nova
+      # ou a última coleta tem mais de 6 dias. Se falhar, fica a coleta anterior.
+      - name: Buscar servidores e salários
+        if: vars.SINCRONIZAR == 'true' && (github.event_name != 'push' || contains(github.event.head_commit.message, '[sincronizar]'))
+        continue-on-error: true
+        timeout-minutes: 15
+        run: |
+          pip install -q beautifulsoup4
+          python3 -u scripts/servidores.py
+
+      # Anos anteriores (seletor de ano do site): só quando a pasta do ano não existe ou tem mais de 30 dias,
+      # ou ao rodar manualmente com "anos_anteriores". Folha de novembro de cada ano (mesmo mês para comparar).
+      - name: Buscar anos anteriores
+        if: vars.SINCRONIZAR == 'true' && (github.event_name != 'push' || contains(github.event.head_commit.message, '[sincronizar]'))
+        continue-on-error: true
+        timeout-minutes: 70
+        run: |
+          pip install -q beautifulsoup4
+          ATUAL=$(TZ=America/Sao_Paulo date +%Y)
+          LISTA="${{ vars.ANOS_ANTERIORES }}"; [ -z "$LISTA" ] && LISTA="$((ATUAL-1)) $((ATUAL-2))"
+          for ANO in $LISTA; do
+            ARQ=public/dados/$ANO/resumo.json
+            IDADE=$(python3 -c "import json,datetime;d=json.load(open('$ARQ'))['resumo']['atualizadoEm'];print((datetime.date.today()-datetime.date.fromisoformat(d)).days)" 2>/dev/null || echo 999)
+            if [ "${{ github.event.inputs.anos_anteriores }}" != "sim" ] && [ "$IDADE" -lt 30 ]; then
+              echo "$ANO: coletado há $IDADE dia(s), fica como está"; continue
+            fi
+            echo "::group::$ANO"
+            python3 -u scripts/servidores.py --ano $ANO --mes 11 --saida ingest/cache/servidores-$ANO.json || true
+            npm run ingest -- --ano $ANO || echo "$ANO falhou (fica a versão anterior, se houver)"
+            echo "::endgroup::"
+          done
+
+      # Gastos e licitações do ano a partir dos arquivos da API da prefeitura baixados num computador no Brasil
+      # (ingest/cache/sys523/empenhos-AAAA.json e licitacoes-AAAA.json, só a entidade 1, Prefeitura). Aqui só se
+      # buscam os nomes das empresas (BrasilAPI) e se montam os arquivos do site. Para atualizar: baixe de novo e
+      # substitua os dois arquivos.
+      - name: Montar os gastos a partir dos arquivos baixados
+        id: sync
+        if: hashFiles('ingest/cache/sys523/empenhos-*.json') != ''
+        continue-on-error: true
+        timeout-minutes: 40
+        run: |
+          for ARQ in ingest/cache/sys523/empenhos-*.json; do
+            ANO=$(basename $ARQ .json | cut -d- -f2)
+            npm run ingest -- --ano $ANO --usar-cache
+          done
+        env:
+          INGEST_CACHE_DIR: ingest/cache
+          SYS523_TENTATIVAS: '1'
+          SYS523_TIMEOUT_MS: '10000'
+          SYS523_INTERVALO_MS: '0'
+
+      # De onde vem o dinheiro: receitas que a prefeitura entrega todo mês ao Tesouro Nacional (Siconfi),
+      # postas em todos os anos e meses já montados.
+      - name: Receitas, contas, emendas, votações e educação (Tesouro, CGU, Câmara, Senado, SIOPE)
+        id: receitas
+        if: vars.SINCRONIZAR != 'false'
+        continue-on-error: true
+        timeout-minutes: 45
+        run: |
+          python3 -u scripts/receitas_siconfi.py --anos 2024 2025 2026
+          python3 -u scripts/contas_siconfi.py --anos 2024 2025 2026 || echo "contas: Tesouro não respondeu, ficam as já baixadas"
+          python3 -u scripts/emendas_cgu.py || echo "emendas: Portal da Transparência não respondeu, ficam as já baixadas"
+          timeout 1200 python3 -u scripts/camara_votacoes.py --anos $(( $(date +%Y) - 1 )) $(date +%Y) || echo "votações: Câmara não respondeu, ficam as já baixadas"
+          timeout 300 python3 -u scripts/siope_fnde.py --anos 2024 2025 2026 || echo "SIOPE: FNDE não respondeu, ficam os já baixados"
+          npx tsx ingest/aplicar-receitas.ts
+
+      - name: Guardar o snapshot no repositório
+        if: always() && (steps.sync.outcome != 'skipped' || steps.receitas.outcome == 'success')
+        run: |
+          git config user.name "olho-vivo-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/dados ingest/cache/
+          git diff --cached --quiet || (git commit -m "dados: $(TZ=America/Sao_Paulo date +%F)" && git pull --rebase -X theirs -q origin main && git push)
+
+      # Testes de unidade (regras de dados, privacidade, fotos, formato dos arquivos). Se falhar, não publica:
+      # o site continua com a versão anterior.
+      - name: Testes
+        run: npm test
+
+      - id: pages
+        uses: actions/configure-pages@v5
+
+      - name: Build do site
+        run: npm run build
+        env:
+          NEXT_PUBLIC_BASE_PATH: ${{ steps.pages.outputs.base_path }}
+          NEXT_PUBLIC_SITE_URL: ${{ steps.pages.outputs.base_url }}
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: out
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
