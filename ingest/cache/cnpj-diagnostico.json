@@ -1,16 +1,6 @@
 {
- "em": "2026-12-25T16:38:16.445Z",
+ "em": "2026-12-25T17:13:04.534Z",
  "consultados": 1498,
- "faltavam": 1498,
- "provedores": {
-  "brasilapi": {
-   "200": 100,
-   "429": 6,
-   "falha": 6,
-   "exemplo": "429 {\"error\":{\"code\":\"429\",\"message\":\"Too Many Requests\",\"id\":\"iad1::p4cmb-1798216151248-c8fa3a082248\"}}\n"
-  },
-  "minhareceita": {
-   "200": 1176
-  }
- }
+ "faltavam": 0,
+ "provedores": {}
 }

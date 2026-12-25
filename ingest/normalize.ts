@@ -19,7 +19,7 @@ const SIGLAS = [
   'FUNDEB', 'FPM', 'ICMS', 'IPVA', 'IPTU', 'ISS', 'INSS', 'RPPS', 'FGTS', 'CNPJ', 'CPF', 'RS', 'SC', 'BR',
   'ERS', 'S10', 'S500', 'GLP', 'EPI', 'EPIS', 'TI', 'LED', 'PVC', 'CBUQ', 'TCE', 'FAMURS', 'NF', 'ME', 'EPP',
   'ACS', 'ACE', 'SMS', 'SMED', 'CD', 'DVD', 'GPS', 'HD', 'SSD', 'USB', 'RG', 'CNH', 'DPVAT', 'IPCA', 'CAD',
-  'PMG', 'ART', 'RRT', 'TV', 'UTI', 'RX', 'EJA', 'AEE', 'CTG', 'CNAE', 'PAC', 'SRP', 'ATA',
+  'PMG', 'ART', 'RRT', 'TV', 'UTI', 'RX', 'EJA', 'AEE', 'CTG', 'CNAE', 'PAC', 'SRP', 'ATA', 'TRF1', 'TRF2', 'TRF3', 'TRF4', 'TRF5', 'TRF6', 'TCU',
 ];
 const SIGLAS_RE = new RegExp(`\\b(${SIGLAS.join('|')})\\b`, 'gi');
 
@@ -77,7 +77,7 @@ export function limparDescricao(original: string): string {
 }
 
 const MINUSCULAS = new Set(['de', 'da', 'do', 'das', 'dos', 'e', 'em', 'para', 'a', 'o', 'p/']);
-const MANTER = new Set(['ME', 'MEI', 'EPP', 'EIRELI', 'S/A', 'SA', 'S.A.', 'II', 'III', 'IV', 'RS', 'SC', 'BR']);
+const MANTER = new Set(['TRF1', 'TRF2', 'TRF3', 'TRF4', 'TRF5', 'TRF6', 'TCU', 'ME', 'MEI', 'EPP', 'EIRELI', 'S/A', 'SA', 'S.A.', 'II', 'III', 'IV', 'RS', 'SC', 'BR']);
 
 // A Receita Federal guarda razões sociais sem acento; devolve os acentos das palavras comuns.
 const ACENTOS: Record<string, string> = Object.fromEntries(

@@ -6,7 +6,9 @@ import type { Bundle, Licitacao } from './types';
 import { ITENS_COMPARAVEIS } from './categorize';
 import { LINKS, MUNICIPIO, REGRAS, limitesDoAno } from './config';
 import { formatarDocumento, modalidadeCidada } from './normalize';
-import { mediana } from './rules';
+import { alcanca, mediana, orgaoLegivel } from './rules';
+import { lerSancoes } from './sancoes';
+import { contratosDoAno } from './pncp';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { compactar } from '../lib/compacto';
 import { creditoDaFoto, fotoDoItem } from './fotos';
@@ -131,11 +133,20 @@ export function paraDataset(b: Bundle, opts: { origem: 'exemplo' | 'oficial'; ho
     const doc = emps.find((e) => e.key === g.id)!.cpfCnpj!;
     porForn.set(doc, [...(porForn.get(doc) ?? []), g]);
   }
+  // fatos públicos extras de cada empresa: contratos no PNCP (só no ano todo) e punições em cadastros federais
+  const pncp = doMes ? new Map<string, F.ContratoPncp[]>() : contratosDoAno(ano);
+  const sancoes = lerSancoes();
   const fornecedores: F.Fornecedor[] = [...porForn.entries()]
     .map(([doc, gs]) => {
       const f = fornPorDoc.get(doc)!;
       const id = idDe(doc)!;
+      const contratos = pncp.get(doc);
+      const punicoes = sancoes.get(doc)?.map((z) => ({
+        cadastro: z.cadastro, categoria: z.categoria, orgao: orgaoLegivel(z.orgao), inicio: z.inicio, fim: z.fim, alcanca: alcanca(z),
+      }));
       return {
+        ...(contratos?.length ? { contratos: contratos.slice(0, 20), contratosTotal: contratos.length } : {}),
+        ...(punicoes?.length ? { punicoes } : {}),
         id,
         nome: f.nome,
         documento: formatarDocumento(doc, f.tipo),
@@ -400,7 +411,8 @@ export function paraArquivos(ds: F.Dataset) {
         n: fornecedores.length, total: r2(fornecedores.reduce((s, f) => s + f.total, 0)),
         semLicitacao: fornecedores.filter((f) => f.semLicitacao > 0).length, comAvisos: fornecedores.filter((f) => f.alertas.length).length,
       },
-      fornecedores: fornecedores.slice(0, 50), gastos: gastos.slice(0, 40), radar,
+      // a ficha da empresa só abre com o extrato completo: contratos e punições ficam fora do resumo (mais leve)
+      fornecedores: fornecedores.slice(0, 50).map(({ contratos: _c, contratosTotal: _t, punicoes: _p, ...f }) => f), gastos: gastos.slice(0, 40), radar,
     },
     'extrato.json': { ...paraArquivo(ds), pessoalResumo },
     'compras.json': { compras: compras ?? {}, fotos: fotos ?? {} },

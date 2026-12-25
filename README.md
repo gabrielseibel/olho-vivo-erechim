@@ -35,8 +35,10 @@ Requer Node 20 ou mais novo.
 | Nomes das empresas | Cadastro de CNPJ (BrasilAPI), buscado pelo GitHub Actions, com cache em `ingest/cache/cnpj.json`. |
 | Receitas, contas, emendas, votações, educação | Tesouro Nacional (Siconfi), Portal da Transparência (CGU), Câmara dos Deputados, Senado e SIOPE (FNDE). Coletados todo dia pelo GitHub Actions. |
 | Eleitos | TSE, eleição municipal de 2024 (`ingest/cache/eleitos/2024.json`). |
+| Contratos | **PNCP** (Portal Nacional de Contratações Públicas): contratos que a prefeitura publica, com empresa, objeto, assinatura, vigência e link (`scripts/pncp.py` → `ingest/cache/pncp/`). Aparecem na ficha de cada empresa. Em 2026: 499 contratos. |
+| Empresas punidas | **CEIS e CNEP** da CGU, cruzados com os CNPJs do site (`scripts/sancoes_cgu.py` → `ingest/cache/sancoes/`). A ficha da empresa mostra todas as punições; o Radar só avisa quando a punição vale também para esta prefeitura (inidoneidade, decisão judicial nacional ou punição dada pela própria prefeitura). |
 | Salários | **Ainda não.** A página de remunerações do portal também recusa conexões de fora do Brasil. A aba Salários mostra um aviso com o link do portal. |
-| TCE-RS (dados.tce.rs.gov.br) | **Não alcançável** dos servidores do GitHub. Opcional: com `TCE_EMPENHOS_CSV_URL`, o app passa a ter datas exatas, secretarias e andamento do pagamento. |
+| TCE-RS (dados.tce.rs.gov.br, LicitaCon) | **Não alcançável** dos servidores do GitHub (testado em 25/12/2026). Opcional: com `TCE_EMPENHOS_CSV_URL`, o app passa a ter datas exatas, secretarias e andamento do pagamento. |
 | População | 105.705 habitantes (IBGE, Censo 2022). |
 
 ### Atualizar os gastos

@@ -274,6 +274,17 @@ with sync_playwright() as p:
     pg.go_back()
     expect(dialogo).to_have_count(0, timeout=3000)
 
+    # Ficha da empresa: contratos do PNCP e punições em cadastros federais (quando as fontes trouxeram)
+    _forn = json.load(open(f'public/dados/{_ANOS["padrao"]}/extrato.json'))['fornecedores']
+    for _campo, _titulo in (('contratos', 'Contratos com a prefeitura'), ('punicoes', 'Punições em cadastros federais')):
+        _f = next((f for f in _forn if f.get(_campo)), None)
+        if _f:
+            pg.goto(URL + f'/empresas/?empresa={_f["id"]}', wait_until='networkidle')
+            expect(dialogo.get_by_role('heading', name=_titulo)).to_be_visible(timeout=10000)
+            if _campo == 'contratos':
+                conferir(dialogo.get_by_role('link', name='Ver contrato no PNCP').count() >= 1, 'contrato sem link do PNCP')
+            pg.go_back()
+
     # Salários: Prefeitura, filtros, Câmara, detalhe, link direto
     if not _PESSOAL:
         pg.goto(URL + '/salarios/', wait_until='networkidle')

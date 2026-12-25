@@ -95,6 +95,49 @@ export function Detalhes({ p }: { p: ReturnType<typeof usePilha> }) {
             <p className="mt-1 text-[14px] leading-relaxed">{a.resumo}</p>
           </div>
         ))}
+        {!!f.contratos?.length && (
+          <section className="mt-5" aria-labelledby="contratos-empresa">
+            <h3 id="contratos-empresa" className="text-[15px] font-bold">Contratos com a prefeitura</h3>
+            <p className="mt-0.5 text-[13px] text-suave">
+              {f.contratosTotal && f.contratosTotal > f.contratos.length ? `Os ${f.contratos.length} mais recentes de ${f.contratosTotal}` : `${f.contratos.length} ${f.contratos.length === 1 ? 'contrato' : 'contratos'}`} {f.contratos.length === 1 && !(f.contratosTotal && f.contratosTotal > 1) ? 'que valia' : 'que valiam'} em {ds.resumo.ano}.
+            </p>
+            <ul className="mt-2 divide-y divide-linha rounded-2xl border border-linha">
+              {f.contratos.map((c) => (
+                <li key={c.link} className="px-4 py-3">
+                  <div className="flex items-start justify-between gap-3">
+                    <p className="min-w-0 text-[14px] font-semibold leading-snug">{c.objeto || 'Objeto não informado'}</p>
+                    <p className="num shrink-0 text-[14px] font-bold">{brl(c.valor)}</p>
+                  </div>
+                  <p className="mt-1 text-[13px] text-suave">
+                    Contrato {c.numero}{c.assinatura ? `, assinado em ${dataCurta(c.assinatura)}` : ''}{c.fim ? `, vigência até ${dataCurta(c.fim)}` : ''}
+                  </p>
+                  <a href={c.link} target="_blank" rel="noopener" className="mt-1 inline-flex min-h-6 items-center text-[13px] font-semibold text-marca underline underline-offset-2">Ver contrato no PNCP</a>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-1.5 text-[12px] text-suave">Fonte: Portal Nacional de Contratações Públicas (PNCP), onde a prefeitura publica os contratos.</p>
+          </section>
+        )}
+        {!!f.punicoes?.length && (
+          <section className="mt-5" aria-labelledby="punicoes-empresa">
+            <h3 id="punicoes-empresa" className="text-[15px] font-bold">Punições em cadastros federais</h3>
+            <ul className="mt-2 divide-y divide-linha rounded-2xl border border-linha">
+              {f.punicoes.map((z, i) => (
+                <li key={i} className="px-4 py-3">
+                  <p className="text-[14px] font-semibold leading-snug">{z.categoria}</p>
+                  <p className="mt-0.5 text-[13px] text-suave">
+                    {z.orgao ? `Aplicada por ${z.orgao}` : 'Órgão não informado'}
+                    {z.inicio ? `, de ${dataCurta(z.inicio)}` : ''}{z.fim ? ` a ${dataCurta(z.fim)}` : z.inicio ? ', sem data de fim' : ''}.
+                  </p>
+                  <p className={`mt-1 text-[13px] font-semibold ${z.alcanca ? 'text-alerta' : 'text-suave'}`}>
+                    {z.alcanca ? 'Vale também para esta prefeitura.' : 'Vale só para o órgão que puniu, não para esta prefeitura.'}
+                  </p>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-1.5 text-[12px] text-suave">Fonte: CEIS e CNEP, da Controladoria-Geral da União (Portal da Transparência). Estar no cadastro não quer dizer que um gasto foi irregular.</p>
+          </section>
+        )}
         <h3 className="mb-1 mt-5 text-[15px] font-bold">Todos os gastos ({gastos.length})</h3>
         <ul className="-mx-5 divide-y divide-linha">{gastos.map((g) => <LinhaGasto key={g.id} g={g} aoAbrir={abrirGasto} mostrarData />)}</ul>
       </div>

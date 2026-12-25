@@ -92,6 +92,8 @@ async function main() {
       'API de dados públicos da Prefeitura de Erechim (empenhos e licitações)',
       ...(tce.length ? ['Tribunal de Contas do Estado (datas, secretarias e pagamentos)'] : []),
       'Cadastro de CNPJ da Receita Federal (via BrasilAPI)',
+      ...(existsSync('ingest/cache/pncp') ? ['Portal Nacional de Contratações Públicas (contratos)'] : []),
+      ...(existsSync('ingest/cache/sancoes/sancoes.json') ? ['CEIS e CNEP da Controladoria-Geral da União (empresas punidas)'] : []),
     ],
   });
   console.log(`    ${bundle.empenhos.length} gastos · ${bundle.fornecedores.length} credores · ${bundle.alertas.length} alertas`);

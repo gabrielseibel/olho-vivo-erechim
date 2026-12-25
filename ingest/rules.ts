@@ -5,8 +5,9 @@
 import type { Alerta, Contrato, Empenho, Fornecedor, Licitacao } from './types';
 import { ITENS_COMPARAVEIS } from './categorize';
 import { NOMES_CATEGORIA } from './categorize';
-import { REGRAS, limitesDoAno } from './config';
-import { modalidadeCidada, semAcento } from './normalize';
+import { MUNICIPIO, REGRAS, limitesDoAno } from './config';
+import { modalidadeCidada, nomeEmpresa, semAcento } from './normalize';
+import type { Sancao } from './sancoes';
 
 const brl = (n: number) => n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 const pct = (n: number) => `${n.toLocaleString('pt-BR', { maximumFractionDigits: 1 })}%`;
@@ -29,6 +30,7 @@ interface Entrada {
   fornecedores: Fornecedor[];
   licitacoes: Licitacao[];
   contratos: Contrato[];
+  sancoes?: Map<string, Sancao[]>;
 }
 
 export function detectarAlertas(e: Entrada): Alerta[] {
@@ -288,6 +290,61 @@ export function detectarAlertas(e: Entrada): Alerta[] {
     }
   }
 
+  // 7) Empresa em cadastro federal de punidas (CEIS/CNEP) ---------------------------------
+  // Só punições que alcançam esta prefeitura: inidoneidade (vale para todo o país), interdição de atividades,
+  // decisão judicial com abrangência nacional ou punição aplicada pela própria prefeitura. Impedimento ou
+  // suspensão dados por outro órgão valem só para quem puniu (Lei 14.133/2021, art. 156, § 4º): aparecem na
+  // ficha da empresa, sem aviso no Radar.
+  if (e.sancoes?.size) {
+    const ini = `${e.ano}-01-01`, fimAno = `${e.ano}-12-31`;
+    const daqui = semAcento(MUNICIPIO.nome.toLowerCase());
+    const porDoc = new Map<string, Empenho[]>();
+    for (const x of vendaveis) if (x.cpfCnpj && e.sancoes.has(x.cpfCnpj)) porDoc.set(x.cpfCnpj, [...(porDoc.get(x.cpfCnpj) ?? []), x]);
+    for (const [doc, lista] of porDoc) {
+      const vale = (s: Sancao) => (!s.inicio || s.inicio <= fimAno) && (!s.fim || s.fim >= ini);
+      const sancoes = e.sancoes.get(doc)!.filter((s) => vale(s) && alcanca(s, daqui)).sort((a, b) => (b.inicio ?? '').localeCompare(a.inicio ?? ''));
+      if (!sancoes.length) continue;
+      const s = sancoes[0];
+      const propria = semAcento(s.orgao.toLowerCase()).includes(daqui);
+      const orgao = orgaoLegivel(s.orgao);
+      const total = lista.reduce((t, x) => t + x.valorEmpenhado, 0);
+      const datas = lista.map((x) => dataRegra(x) ?? x.dataEmpenho!).sort();
+      const durante = lista.filter((x) => {
+        const d = dataRegra(x) ?? x.dataEmpenho!;
+        return sancoes.some((z) => (!z.inicio || z.inicio <= d) && (!z.fim || z.fim >= d));
+      });
+      const cadastro = s.cadastro === 'CNEP' ? 'Cadastro Nacional de Empresas Punidas (CNEP)' : 'Cadastro de Empresas Inidôneas e Suspensas (CEIS)';
+      const periodo = s.inicio ? `de ${dataBR(s.inicio)}${s.fim ? ` a ${dataBR(s.fim)}` : ', sem data de fim'}` : '';
+      const aprox = durante.some((x) => !dataRegra(x) && x.dataAproximada);
+      const valorDurante = durante.reduce((t, x) => t + x.valorEmpenhado, 0);
+      out.push({
+        chave: `empresa_punida:${e.ano}:${doc}`,
+        regra: 'empresa_punida',
+        severidade: durante.length ? 'atencao' : 'info',
+        ano: e.ano,
+        titulo: 'Empresa em cadastro federal de punidas',
+        resumo:
+          `${nome(doc)} está no ${cadastro}: ${s.categoria.toLowerCase() || 'sanção'}` +
+          `${propria ? ', aplicada pela própria prefeitura' : orgao ? `, aplicada por ${orgao}` : ''}${periodo ? `, ${periodo}` : ''}. ` +
+          `Recebeu ${brl(total)} da prefeitura no ano` +
+          (durante.length ? `; ${durante.length === lista.length ? 'todos os gastos' : `${brl(valorDurante)}`} ${aprox ? 'por volta do' : 'dentro do'} período da punição.` : ', antes ou depois do período da punição.'),
+        explicacao:
+          (propria
+            ? 'A punição foi aplicada pela própria prefeitura e vale para ela. '
+            : /inidone/i.test(semAcento(s.categoria)) ? 'A declaração de inidoneidade impede contratar com qualquer órgão público do país enquanto valer. ' : 'A punição tem alcance nacional. ') +
+          'Estar no cadastro não quer dizer que o gasto foi irregular: pode ser pagamento de contrato assinado antes da punição. ' +
+          'Vale conferir a data do contrato. Fonte: CEIS e CNEP da Controladoria-Geral da União, no Portal da Transparência.',
+        valorReferencia: total,
+        cpfCnpj: doc,
+        empenhoKeys: lista.map((x) => x.key),
+        licitacaoKey: null,
+        contratoKey: null,
+        evidencias: { sancoes: sancoes.slice(0, 5), durante: durante.length },
+        data: datas[datas.length - 1],
+      });
+    }
+  }
+
   return out.sort((a, b) => (a.severidade === b.severidade ? b.data.localeCompare(a.data) : a.severidade === 'atencao' ? -1 : 1));
 }
 
@@ -295,4 +352,19 @@ export function mediana(v: number[]): number {
   const s = [...v].sort((a, b) => a - b);
   const m = Math.floor(s.length / 2);
   return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+}
+
+/** A punição alcança esta prefeitura? (inidoneidade, interdição, decisão judicial nacional ou aplicada por ela mesma) */
+export function alcanca(s: Sancao, municipio = semAcento(MUNICIPIO.nome.toLowerCase())): boolean {
+  const cat = semAcento(s.categoria.toLowerCase());
+  return /inidone|interdi/.test(cat) || /todo o territ|todas as esferas|nacional/.test(semAcento(s.abrangencia.toLowerCase())) ||
+    semAcento(s.orgao.toLowerCase()).includes(municipio);
+}
+
+/** "1º GRAU - TRF4 / SEÇÃO JUDICIÁRIA DO RS / SUBSEÇÃO ... / 1ª VARA" → "1º Grau - TRF4 / Seção Judiciária do RS" */
+export function orgaoLegivel(orgao: string): string {
+  const partes = (orgao ?? '').split(/\s*\/\s*/).filter(Boolean).slice(0, 2);
+  const t = partes.join(' / ');
+  const letras = t.replace(/[^A-Za-zÀ-ÿ]/g, '');
+  return letras && letras.replace(/[^A-ZÀ-Þ]/g, '').length > 0.6 * letras.length ? nomeEmpresa(t) : t;
 }

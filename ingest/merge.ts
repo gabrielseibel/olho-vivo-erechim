@@ -14,6 +14,11 @@ import {
   centavos, formatarDocumento, hashCurto, limparDescricao, nomeEmpresa, ocultarPacientes, onlyDigits, parseData, parseNumero, semAcento,
 } from './normalize';
 import { detectarAlertas } from './rules';
+import { lerSancoes, type Sancao } from './sancoes';
+import { nomesPncp } from './pncp';
+
+let _nomesPncp: Map<string, string> | null = null;
+const NOMES_PNCP = () => (_nomesPncp ??= nomesPncp());
 
 const ORGAO_PUBLICO = /\b(munic[ií]pio|prefeitura|c[aâ]mara (municipal|de vereadores)|fundo municipal|estado do|cons[oó]rcio (p[uú]blico|intermunicipal)|instituto de previd|instituto nacional do seguro social|inss|receita federal|secretaria da fazenda|caixa econ[oô]mica federal|banco do brasil)\b/i;
 const SEM_LICITACAO = /dispensa|inexig|chamada p[uú]blica|credenciamento/i;
@@ -36,6 +41,7 @@ export interface Fontes {
   entidades?: number[];            // filtra entidades (ex.: excluir a Câmara)
   municipioCnpj?: string;          // CNPJ da própria prefeitura (credor da folha no sys523)
   fontesDescritas: string[];
+  sancoes?: Map<string, Sancao[]>;  // CEIS/CNEP por CNPJ (padrão: ingest/cache/sancoes/sancoes.json)
 }
 
 export function normalizarLicitacao(r: Sys523Licitacao): Licitacao {
@@ -131,7 +137,7 @@ export function montarBundle(f: Fontes): Bundle {
     if (temTce && !t) semTce++;
 
     const info = docApi ? f.cnpjs.get(docApi) : null;
-    const nomeBruto = info?.razao_social || t?.credorNome || PUBLICOS[docApi] || '';
+    const nomeBruto = info?.razao_social || t?.credorNome || PUBLICOS[docApi] || NOMES_PNCP().get(docApi) || '';
     const tipo = tipoDoCredor(docApi, nomeBruto, f.municipioCnpj);
     const doc = tipo === 'FOLHA' ? 'FOLHA' : docApi;
     const credorNome =
@@ -241,7 +247,7 @@ export function montarBundle(f: Fontes): Bundle {
   };
 
   const listaFornecedores = [...fornecedores.values()];
-  const alertas = detectarAlertas({ ano: f.ano, empenhos, fornecedores: listaFornecedores, licitacoes, contratos });
+  const alertas = detectarAlertas({ ano: f.ano, empenhos, fornecedores: listaFornecedores, licitacoes, contratos, sancoes: f.sancoes ?? lerSancoes() });
 
   return {
     ano: f.ano,

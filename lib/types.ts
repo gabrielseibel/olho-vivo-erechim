@@ -10,7 +10,7 @@ export type StatusGasto = 'reservado' | 'entregue' | 'pago';
 export type Severidade = 'info' | 'atencao';
 export type Regra =
   | 'sem_licitacao_alto_valor' | 'compras_seguidas' | 'empresa_recente'
-  | 'aditivos_valor' | 'preco_unitario' | 'concentracao';
+  | 'aditivos_valor' | 'preco_unitario' | 'concentracao' | 'empresa_punida';
 
 export interface Gasto {
   id: string;                 // "2026-1234" (ano-número)
@@ -65,6 +65,20 @@ export interface Fornecedor {
   categorias: Categoria[];
   posicao: number;
   alertas: number[];
+  /** contratos com a prefeitura publicados no PNCP que valiam no ano (até 20, mais recentes primeiro) */
+  contratos?: ContratoPncp[];
+  contratosTotal?: number;
+  /** punições em cadastros federais (CEIS/CNEP); alcanca = vale também para esta prefeitura */
+  punicoes?: { cadastro: string; categoria: string; orgao: string; inicio: string | null; fim: string | null; alcanca: boolean }[];
+}
+
+export interface ContratoPncp {
+  numero: string;
+  objeto: string;
+  assinatura: string | null;
+  fim: string | null;
+  valor: number;
+  link: string;
 }
 
 export interface Alerta {

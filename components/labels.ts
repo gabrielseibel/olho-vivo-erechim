@@ -59,4 +59,5 @@ export const NOME_REGRA: Record<Regra, string> = {
   preco_unitario: 'Preço por unidade acima do usual',
   sem_licitacao_alto_valor: 'Compra sem licitação de valor alto',
   concentracao: 'Um fornecedor concentra os gastos',
+  empresa_punida: 'Empresa em cadastro federal de punidas',
 };
