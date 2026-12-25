@@ -202,7 +202,7 @@ with sync_playwright() as p:
         expect(pg.get_by_text(_pref['nomeUrna'], exact=True).first).to_be_visible()
         if len(_ele['vereadores']) > 5:
             _ult = _ele['vereadores'][-1]['nomeUrna']
-            pg.get_by_text(f'Ver os outros {len(_ele["vereadores"]) - 5}').click()
+            pg.get_by_role('region', name='Quem foi eleito').get_by_text(f'Ver os outros {len(_ele["vereadores"]) - 5}').click()
             expect(pg.get_by_text(_ult).first).to_be_visible()
         if _MESES:
             pg.goto(URL + f'/{_ANOS["padrao"]}/{_MESES[-1]:02d}/', wait_until='networkidle')
@@ -327,7 +327,7 @@ with sync_playwright() as p:
         pg.wait_for_url(f'**/{outro}/')
         expect(pg.locator('#destaque')).to_contain_text(str(outro))
         pg.goto(URL + f'/{outro}/salarios/', wait_until='networkidle')
-        conferir('Quem recebe quanto' in pg.locator('main').inner_text(), f'/{outro}/salarios/ não abre')
+        conferir(('Quem recebe quanto' if _PESSOAL else 'Salários ainda não estão no site') in pg.locator('main').inner_text(), f'/{outro}/salarios/ não abre')
         seletor.select_option(str(anos['padrao']))
         pg.wait_for_url(URL + '/salarios/')
         expect(pg.locator('header')).to_contain_text('Dados até' if not next(a for a in anos['anos'] if a['ano'] == anos['padrao'])['completo'] else 'Ano completo')
