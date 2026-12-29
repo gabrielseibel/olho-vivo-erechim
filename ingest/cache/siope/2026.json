@@ -3,8 +3,103 @@
  "ano": 2026,
  "periodo": 5,
  "fonte": "SIOPE, Sistema de Informações sobre Orçamentos Públicos em Educação (FNDE/MEC), dados declarados pela prefeitura",
- "baixadoEm": "2026-12-25",
+ "baixadoEm": "2026-12-29",
  "indicadores": [
+  {
+   "codigo": "1.1",
+   "nome": "Percentual de aplicação das receitas de impostos e transferências vinculadas à educação em MDE (mínimo de 25% para estados, DF e municípios)",
+   "valor": 27.14
+  },
+  {
+   "codigo": "1.4",
+   "nome": "Percentual das receitas do  FUNDEB não aplicadas no exercício (máximo de 10%)",
+   "valor": 3.68
+  },
+  {
+   "codigo": "2.1",
+   "nome": "Percentual dos recursos do FUNDEB aplicados na educação infantil",
+   "valor": 53.18
+  },
+  {
+   "codigo": "2.2",
+   "nome": "Percentual dos recursos do FUNDEB aplicados no ensino fundamental",
+   "valor": 41.56
+  },
+  {
+   "codigo": "2.3",
+   "nome": "Percentual dos recursos do FUNDEB aplicados no ensino médio",
+   "valor": 0.0
+  },
+  {
+   "codigo": "2.4",
+   "nome": "Percentual das despesas com educação infantil em relação à despesa total com educação",
+   "valor": 45.83
+  },
+  {
+   "codigo": "2.5",
+   "nome": "Percentual das despesas com ensino fundamental em relação à despesa total com educação",
+   "valor": 45.52
+  },
+  {
+   "codigo": "2.6",
+   "nome": "Percentual das despesas com ensino médio em relação à despesa total com educação",
+   "valor": 0.0
+  },
+  {
+   "codigo": "2.7",
+   "nome": "Percentual das despesas com educação superior em relação à despesa total com educação",
+   "valor": 0.0
+  },
+  {
+   "codigo": "2.8",
+   "nome": "Percentual das despesas em educação em relação às despesas de todas as áreas",
+   "valor": 22.61
+  },
+  {
+   "codigo": "2.9",
+   "nome": "Percentual das despesas com alimentação escolar em relação à despesa total com educação",
+   "valor": 0.0
+  },
+  {
+   "codigo": "3.1",
+   "nome": "Percentual das despesas com aposentadorias e pensões da área educacional em relação às despesas totais com MDE",
+   "valor": 0.0
+  },
+  {
+   "codigo": "3.2",
+   "nome": "Percentual das despesas com pessoal e encargos sociais da área educacional em relação à despesa total com MDE",
+   "valor": 0.0
+  },
+  {
+   "codigo": "3.5",
+   "nome": "Percentual das despesas com recursos do FUNDEB com professores em relação à despesa total com MDE",
+   "valor": 0.0
+  },
+  {
+   "codigo": "3.6",
+   "nome": "Percentual das despesas com recursos do FUNDEB com profissionais não docentes em relação à despesa total com MDE",
+   "valor": 0.0
+  },
+  {
+   "codigo": "4.1",
+   "nome": "Investimento educacional por aluno da educação infantil",
+   "valor": 12759.1
+  },
+  {
+   "codigo": "4.2",
+   "nome": "Investimento educacional por aluno do ensino fundamental",
+   "valor": 21548.53
+  },
+  {
+   "codigo": "4.3",
+   "nome": "Investimento educacional por aluno do ensino médio",
+   "valor": 0.0
+  },
+  {
+   "codigo": "2.10",
+   "nome": "Investimento com material didático por aluno da educação básica",
+   "valor": 0.0
+  },
   {
    "codigo": "2.11",
    "nome": "Percentual de despesas correntes em educação em relação à despesa total em MDE",
@@ -144,101 +239,6 @@
    "codigo": "1.9",
    "nome": "Percentual de aplicação FUNDEB vinculadas à Fomento ETI (mínimo de 4% para estados, DF e municípios), conforme previsto art.212-A, inciso XV, da CF.",
    "valor": 4.15
-  },
-  {
-   "codigo": "1.1",
-   "nome": "Percentual de aplicação das receitas de impostos e transferências vinculadas à educação em MDE (mínimo de 25% para estados, DF e municípios)",
-   "valor": 27.14
-  },
-  {
-   "codigo": "1.4",
-   "nome": "Percentual das receitas do  FUNDEB não aplicadas no exercício (máximo de 10%)",
-   "valor": 3.68
-  },
-  {
-   "codigo": "2.1",
-   "nome": "Percentual dos recursos do FUNDEB aplicados na educação infantil",
-   "valor": 53.18
-  },
-  {
-   "codigo": "2.2",
-   "nome": "Percentual dos recursos do FUNDEB aplicados no ensino fundamental",
-   "valor": 41.56
-  },
-  {
-   "codigo": "2.3",
-   "nome": "Percentual dos recursos do FUNDEB aplicados no ensino médio",
-   "valor": 0.0
-  },
-  {
-   "codigo": "2.4",
-   "nome": "Percentual das despesas com educação infantil em relação à despesa total com educação",
-   "valor": 45.83
-  },
-  {
-   "codigo": "2.5",
-   "nome": "Percentual das despesas com ensino fundamental em relação à despesa total com educação",
-   "valor": 45.52
-  },
-  {
-   "codigo": "2.6",
-   "nome": "Percentual das despesas com ensino médio em relação à despesa total com educação",
-   "valor": 0.0
-  },
-  {
-   "codigo": "2.7",
-   "nome": "Percentual das despesas com educação superior em relação à despesa total com educação",
-   "valor": 0.0
-  },
-  {
-   "codigo": "2.8",
-   "nome": "Percentual das despesas em educação em relação às despesas de todas as áreas",
-   "valor": 22.61
-  },
-  {
-   "codigo": "2.9",
-   "nome": "Percentual das despesas com alimentação escolar em relação à despesa total com educação",
-   "valor": 0.0
-  },
-  {
-   "codigo": "3.1",
-   "nome": "Percentual das despesas com aposentadorias e pensões da área educacional em relação às despesas totais com MDE",
-   "valor": 0.0
-  },
-  {
-   "codigo": "3.2",
-   "nome": "Percentual das despesas com pessoal e encargos sociais da área educacional em relação à despesa total com MDE",
-   "valor": 0.0
-  },
-  {
-   "codigo": "3.5",
-   "nome": "Percentual das despesas com recursos do FUNDEB com professores em relação à despesa total com MDE",
-   "valor": 0.0
-  },
-  {
-   "codigo": "3.6",
-   "nome": "Percentual das despesas com recursos do FUNDEB com profissionais não docentes em relação à despesa total com MDE",
-   "valor": 0.0
-  },
-  {
-   "codigo": "4.1",
-   "nome": "Investimento educacional por aluno da educação infantil",
-   "valor": 12759.1
-  },
-  {
-   "codigo": "4.2",
-   "nome": "Investimento educacional por aluno do ensino fundamental",
-   "valor": 21548.53
-  },
-  {
-   "codigo": "4.3",
-   "nome": "Investimento educacional por aluno do ensino médio",
-   "valor": 0.0
-  },
-  {
-   "codigo": "2.10",
-   "nome": "Investimento com material didático por aluno da educação básica",
-   "valor": 0.0
   }
  ]
 }
